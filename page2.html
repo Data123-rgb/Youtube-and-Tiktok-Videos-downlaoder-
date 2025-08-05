@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Video Downloader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navigation">
+    <a href="/" class="nav-link">YouTube</a>
+    <a href="/tiktok" class="nav-link active">TikTok</a>
+  </nav>
+
+  <div class="container">
+    <div class="header">
+      <h1>🎵 TikTok Video Downloader</h1>
+      <p>Download TikTok videos without watermark</p>
+    </div>
+
+    <div class="download-section">
+      <form id="tiktokForm">
+        <div class="input-group">
+          <input 
+            type="text" 
+            id="tiktokUrl" 
+            name="url" 
+            placeholder="Paste TikTok video link here..." 
+            required
+          />
+          <button type="submit" id="tiktokBtn">
+            <span class="btn-text">Download Video</span>
+            <span class="btn-loading" style="display: none;">
+              <div class="spinner"></div>
+              Processing...
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <div id="tiktokStatus" class="status-message"></div>
+      
+      <div class="info-box">
+        <h3>📝 How to get TikTok video URL:</h3>
+        <ol>
+          <li>Open TikTok app or website</li>
+          <li>Find the video you want to download</li>
+          <li>Tap the "Share" button</li>
+          <li>Select "Copy Link"</li>
+          <li>Paste the link here</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🚫</div>
+        <h3>No Watermark</h3>
+        <p>Download videos without TikTok watermark</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <h3>Mobile Friendly</h3>
+        <p>Works perfectly on all devices</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎨</div>
+        <h3>Original Quality</h3>
+        <p>Maintain the original video quality</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>For educational use only - Respect content creators' rights</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('tiktokForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const url = document.getElementById('tiktokUrl').value;
+      const tiktokBtn = document.getElementById('tiktokBtn');
+      const btnText = tiktokBtn.querySelector('.btn-text');
+      const btnLoading = tiktokBtn.querySelector('.btn-loading');
+      const status = document.getElementById('tiktokStatus');
+      
+      if (!url) {
+        showTikTokStatus('Please enter a TikTok URL', 'error');
+        return;
+      }
+
+      if (!url.includes('tiktok.com')) {
+        showTikTokStatus('Please enter a valid TikTok URL', 'error');
+        return;
+      }
+
+      // Show loading state
+      btnText.style.display = 'none';
+      btnLoading.style.display = 'flex';
+      tiktokBtn.disabled = true;
+      showTikTokStatus('Processing TikTok video...', 'info');
+
+      try {
+        const response = await fetch('/tiktok-download', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ url: url })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showTikTokStatus('TikTok download feature is in development. This is a demo version.', 'info');
+        } else {
+          showTikTokStatus(result.error || 'Processing failed', 'error');
+        }
+      } catch (error) {
+        showTikTokStatus('Network error. Please try again.', 'error');
+      } finally {
+        // Reset button state
+        btnText.style.display = 'inline';
+        btnLoading.style.display = 'none';
+        tiktokBtn.disabled = false;
+      }
+    });
+
+    function showTikTokStatus(message, type) {
+      const status = document.getElementById('tiktokStatus');
+      status.textContent = message;
+      status.className = `status-message ${type}`;
+      status.style.display = 'block';
+      
+      if (type === 'success' || type === 'info') {
+        setTimeout(() => {
+          status.style.display = 'none';
+        }, 8000);
+      }
+    }
+  </script>
+</body>
+</html>
